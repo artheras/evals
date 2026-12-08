@@ -107,6 +107,41 @@ def test_price_template_is_valid_and_diff_flags_incompatibility():
     assert "Catalog content digest differs" in diff["compatibility_warnings"]
 
 
+@pytest.mark.parametrize(("field", "value", "warning"), [
+    ("run_kind", "model_free_preflight", "Run kind differs"),
+    ("repeat", 2, "Repeat count differs"),
+    ("solve_timeout_seconds", 1200, "Solve timeout differs"),
+])
+def test_diff_does_not_mark_runs_with_different_settings_compatible(field, value, warning):
+    context = {"catalog_sha256": "a", "engine_commit": "b", "run_kind": "model_evaluation",
+               "repeat": 1, "solve_timeout_seconds": 900}
+    first = publication_summary(native("pass"), context)
+    second = publication_summary(native("fail"), {**context, field: value})
+    diff = diff_summaries(first, second)
+    assert diff["compatible"] is False
+    assert warning in diff["compatibility_warnings"]
+
+
+@pytest.mark.parametrize("field", ["catalog_sha256", "engine_commit", "run_kind", "repeat", "solve_timeout_seconds"])
+def test_diff_does_not_accept_two_runs_with_missing_comparison_fields(field):
+    context = {"catalog_sha256": "a", "engine_commit": "b", "run_kind": "model_evaluation",
+               "repeat": 1, "solve_timeout_seconds": 900}
+    first = publication_summary(native("pass"), context)
+    second = publication_summary(native("pass"), context)
+    del first["context"][field], second["context"][field]
+    diff = diff_summaries(first, second)
+    assert diff["compatible"] is False
+    assert any(field in warning for warning in diff["compatibility_warnings"])
+
+
+def test_diff_keeps_matching_model_free_preflights_compatible_without_solve_timeout():
+    context = {"catalog_sha256": "a", "engine_commit": "b", "run_kind": "model_free_preflight",
+               "repeat": 1, "solve_timeout_seconds": None}
+    first = publication_summary(native("fail"), context)
+    second = publication_summary(native("fail"), context)
+    assert diff_summaries(first, second)["compatible"] is True
+
+
 def test_render_leaderboard_sorts_by_completion_rate_and_skips_preflight():
     preflight = {
         "schema_version": 1,

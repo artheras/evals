@@ -105,7 +105,7 @@ A cost appears only with `--prices FILE`, a dated price table you supply:
 
 Use the `runner` extra above to install that immutable Git revision. A different engine revision needs an explicit registry update and renewed validation.
 
-The catalog content digest, catalog revision, engine revision, model settings, and run kind travel with the results. Compare scores only when the tasks, grader behavior, engine, and evaluation settings are compatible. Public task exposure and this suite's small size limit the conclusions a score can support.
+The catalog content digest, catalog revision, engine revision, model settings, and run kind travel with the results. Compare scores only when the tasks, grader behavior, engine, and evaluation settings are compatible. The `diff` command marks summaries incompatible when the catalog digest, engine revision, run kind, repeat count, or solve timeout differs or lacks valid metadata; reported deltas are descriptive in that case. Public task exposure and this suite's small size limit the conclusions a score can support.
 
 Aria Code owns the agent and evaluation engine. This repository owns public tasks, calibration, and aggregate reporting. The private holdout repository retains confidential tasks and grading materials. See [how the repositories work together](docs/collaboration.md) and the [contribution guide](CONTRIBUTING.md).
 

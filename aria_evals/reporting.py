@@ -155,15 +155,27 @@ def diff_summaries(left: dict, right: dict) -> dict:
     left_ctx = left["context"]
     right_ctx = right["context"]
     warnings = []
-    for key, message in (
-        ("catalog_sha256", "Catalog content digest differs"),
-        ("engine_commit", "Engine commit differs"),
-        ("run_kind", "Run kind differs"),
-        ("repeat", "Repeat count differs"),
-        ("solve_timeout_seconds", "Solve timeout differs"),
+    run_kinds = {"model_free_preflight", "model_evaluation"}
+
+    def positive_int(value):
+        return type(value) is int and value > 0
+
+    def nonempty_string(value):
+        return isinstance(value, str) and bool(value.strip())
+
+    for key, message, valid in (
+        ("catalog_sha256", "Catalog content digest differs", lambda value, _: nonempty_string(value)),
+        ("engine_commit", "Engine commit differs", lambda value, _: nonempty_string(value)),
+        ("run_kind", "Run kind differs", lambda value, _: nonempty_string(value) and value in run_kinds),
+        ("repeat", "Repeat count differs", lambda value, _: positive_int(value)),
+        ("solve_timeout_seconds", "Solve timeout differs",
+         lambda value, ctx: value is None if ctx.get("run_kind") == "model_free_preflight" else positive_int(value)),
     ):
         if left_ctx.get(key) != right_ctx.get(key):
             warnings.append(message)
+        for label, ctx in (("Left", left_ctx), ("Right", right_ctx)):
+            if key not in ctx or not valid(ctx[key], ctx):
+                warnings.append(f"{label} summary has missing or invalid {key}")
 
     counts_delta = {
         outcome: _delta_number(left["counts"].get(outcome), right["counts"].get(outcome))
@@ -202,8 +214,7 @@ def diff_summaries(left: dict, right: dict) -> dict:
 
     return {
         "schema_version": 1,
-        "compatible": (left_ctx.get("catalog_sha256") == right_ctx.get("catalog_sha256")
-                       and left_ctx.get("engine_commit") == right_ctx.get("engine_commit")),
+        "compatible": not warnings,
         "compatibility_warnings": warnings,
         "left": {
             "model": left_ctx.get("model"),

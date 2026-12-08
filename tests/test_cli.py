@@ -170,6 +170,14 @@ def test_diff_command_compares_run_directories(tmp_path, capsys):
     assert diff["counts_delta"]["fail"] == -5
     assert diff["cost_usd_delta"] == 0.25
 
+    candidate["context"]["solve_timeout_seconds"] = 600
+    (right / "summary.json").write_text(json.dumps(candidate))
+    assert cli.main(["diff", str(left), str(right)]) == 0
+    diff = json.loads(capsys.readouterr().out)
+    assert diff["compatible"] is False
+    assert "Solve timeout differs" in diff["compatibility_warnings"]
+    assert diff["counts_delta"]["pass"] == 5
+
 
 def test_leaderboard_command_reads_directory_json(tmp_path, capsys):
     results_dir = tmp_path / "results"
