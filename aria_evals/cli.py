@@ -142,19 +142,24 @@ def _load_summary_arg(path_str: str) -> dict:
 
 
 def _collect_summaries(paths: list[str]) -> list[dict]:
-    summaries = []
+    candidates: dict[Path, None] = {}
     for raw in paths:
         path = Path(raw).expanduser().resolve()
-        if path.is_dir():
-            summary_file = path / "summary.json"
-            if summary_file.is_file():
-                summaries.append(json.loads(summary_file.read_text(encoding="utf-8")))
-            else:
-                for item in sorted(path.glob("*.json")):
-                    summaries.append(json.loads(item.read_text(encoding="utf-8")))
-        else:
-            summaries.append(json.loads(path.read_text(encoding="utf-8")))
-    return summaries
+        if not path.is_dir():
+            candidates[path] = None
+            continue
+        summary_file = path / "summary.json"
+        if summary_file.is_file():
+            candidates[summary_file.resolve()] = None
+            continue
+        # A parent directory can hold published JSON summaries, timestamped
+        # run directories, or both. Child manifests and run logs aren't inputs.
+        for item in sorted(path.iterdir()):
+            if item.is_dir():
+                item = item / "summary.json"
+            if item.suffix == ".json" and item.is_file():
+                candidates[item.resolve()] = None
+    return [json.loads(item.read_text(encoding="utf-8")) for item in candidates]
 
 
 def execute(root: Path, args) -> int:
