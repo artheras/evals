@@ -76,7 +76,7 @@ aria-evals run \
   --output runs/model
 ```
 
-Each output directory must be new. Omitting `--output` selects a unique directory under `runs/`. Generated records include the run manifest, completion record, native output, and an aggregate publication summary. `runs/` is ignored by Git. Review any generated file before sharing it; native output can contain task details and logs. Compare two runs with `aria-evals diff runs/baseline runs/model`. See [task anatomy and output schema](docs/task-anatomy.md) for fixture layout and `summary.json` fields.
+Each output directory must be new. Omitting `--output` selects a unique directory under `runs/`. Generated records include the run manifest, completion record, native output, and an aggregate publication summary. `runs/` is ignored by Git. Review any generated file before sharing it; native output can contain task details and logs. Compare two runs with `aria-evals diff runs/baseline runs/model`. Use `aria-evals leaderboard runs/` to summarize completed run folders directly. It reads each immediate child folder with a `summary.json`, skips unfinished children, and lists a summary only once even if its path is also passed explicitly. See [task anatomy and output schema](docs/task-anatomy.md) for fixture layout and `summary.json` fields.
 
 The wrapper normalizes provider aliases and passes an explicit `provider/model` identifier to Aria. If your model already has a provider prefix, it must agree with `--provider`. For example, `--provider openai --model YOUR_MODEL` is recorded and invoked as `openai/YOUR_MODEL`.
 

@@ -207,3 +207,24 @@ def test_leaderboard_command_reads_directory_json(tmp_path, capsys):
     assert len(rows) == 1
     assert rows[0]["model"] == "google/gemini-3.5-flash"
     assert rows[0]["completion_rate_all_trials"] == 0.9
+
+
+def test_leaderboard_reads_completed_child_runs_without_duplicate_paths(tmp_path, capsys):
+    runs = tmp_path / "runs"
+    for name, score in [("one", 0.4), ("two", 0.8)]:
+        run = runs / name
+        run.mkdir(parents=True)
+        (run / "native.json").write_text('{"results": []}')
+        (run / "summary.json").write_text(json.dumps({
+            "schema_version": 1,
+            "context": {"run_kind": "model_evaluation", "model": name},
+            "counts": {},
+            "performance": {"completion_rate_all_trials": score},
+        }))
+    incomplete = runs / "incomplete"
+    incomplete.mkdir()
+    (incomplete / "manifest.json").write_text("{}")
+    one_summary = runs / "one" / "summary.json"
+    assert cli.main(["leaderboard", str(runs), str(one_summary), "--format", "json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert [row["model"] for row in rows] == ["two", "one"]
