@@ -89,6 +89,8 @@ aria-evals diff runs/baseline runs/model
 
 可通过 **Actions → Model evaluation → Run workflow** 在 GitHub Runner 上手动触发模型评测（需先配置对应的 Repository Secret：`OPENAI_API_KEY`、`DEEPSEEK_API_KEY`、`GOOGLE_API_KEY` 或 `ANTHROPIC_API_KEY`）。`Proof` 工作流会在 PR 和 `main` 分支推送时自动运行离线校准与引擎预检，不消耗模型额度。
 
+工作流摘要只展示汇总计数和最终判定。默认有一项可计分结果（通过或失败）即可接收报告，不代表所有任务通过。运行器报错、报告无效或没有可计分结果则失败；开启 `require_all_pass` 可保留严格判定。超时单独列出，其他未计分错误不能仅凭计数归因于供应商。归档只保留汇总和清单，不上传原始逐项输出。
+
 ## 评测结果与基线归档
 
 聚合评测记录与披露规范见 [`results/`](results/README.md)，其中已收录上游基准参考 [Aria Code Evals #14](results/aria-code-evals-14.md)（`google/gemini-3.5-flash`，`repeat=1`，含优势拆解与已知短板说明）。
