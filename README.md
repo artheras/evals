@@ -86,6 +86,15 @@ The summary records `pass`, `fail`, `invalid`, and `error` counts, with errors s
 
 **Actions → Model evaluation → Run workflow** runs the suite on a GitHub runner, which avoids one machine's flaky connection to a provider. It is started by hand only and spends provider credit. First add the provider's key as a repository secret (`OPENAI_API_KEY`, `DEEPSEEK_API_KEY`, `GOOGLE_API_KEY` or `ANTHROPIC_API_KEY`); a missing key stops the run before any task starts. The job runs the model-free preflight first, then the suite, and keeps `summary.json` as an artifact for 90 days.
 
+The Actions job summary shows only aggregate counts and the workflow's decision.
+By default it accepts a valid report with at least one scored trial (pass or
+fail); this is not a claim that every task passed. A runner error, missing or
+invalid report, or zero scored trials fails the job. Set `require_all_pass` to
+require every trial to pass and the runner to exit successfully. Timeouts
+are shown separately; other unscored errors are not automatically attributed to
+the provider. The artifact retains the publication summary and manifest only,
+not raw per-task output.
+
 ## Usage and cost
 
 When the pinned engine reports token usage, `summary.json` includes `usage`: input, output and thinking tokens, with `reported_trials` and `trials`. Totals cover only the trials that reported usage, so 12 of 30 is not the cost of the run. Trials with no report leave usage `null`, never zero, and an aggregate whose token counts are all zero is treated as no report. The pinned engine does not count a trial's all-zero record towards `reported_trials`.

@@ -114,5 +114,11 @@ def test_only_the_selected_providers_key_reaches_any_step():
     assert doc.get("env") is None and doc["jobs"]["evaluate"].get("env") is None
 
 
-def test_the_step_summary_shows_json_as_code():
-    assert "echo '```json'" in WORKFLOW.read_text()
+def test_workflow_inspects_aggregate_and_uploads_no_raw_per_task_results():
+    doc = yaml.safe_load(WORKFLOW.read_text())
+    steps = doc["jobs"]["evaluate"]["steps"]
+    runner = next(step["run"] for step in steps if step.get("name") == "Run the suite")
+    assert "python -m aria_evals.workflow_result" in runner
+    assert "cat runs/model/summary.json" not in runner
+    upload = next(step for step in steps if step.get("uses", "").startswith("actions/upload-artifact@"))
+    assert set(upload["with"]["path"].split()) == {"runs/model/summary.json", "runs/model/manifest.json"}
