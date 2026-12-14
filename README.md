@@ -20,6 +20,13 @@ The physical-AI groups need more than pytest where they are graded: `numpy`, `mu
 
 Eight tasks are tagged `overlaps-engine-suite` because Aria Code's own evaluation suites contain close relatives of them, which the product may have been tuned against: `max-drawdown-v1`, `fifo-realized-gains-v1`, `dock-door-schedule-v1`, `billable-weight-charges-v1`, `reorder-plan-v1`, `serpentine-pick-path-v1`, `loan-amortization-v1` and `portfolio-weights-v1`. Summaries report completion with and without them; see [how the repositories work together](docs/collaboration.md#tasks-that-overlap-the-engines-own-suites).
 
+## Browser workflow evidence (offline)
+
+The [browser grader](browser/README.md) checks independently recorded save,
+reload, and visitor-view evidence. It is not included in the 30-task catalog,
+does not invoke a model, and does not report a browser completion score without
+actual browser-side evidence. Keep run traces local and use synthetic fixtures.
+
 ## How grading is isolated
 
 Each grader runs inside the agent's workspace after the agent's turn, so nothing the agent leaves there may influence it. Every task verifies with
