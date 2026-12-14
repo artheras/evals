@@ -45,3 +45,24 @@ The driver is scripted to test the grader. It does not invoke or compare AI
 models, and its trajectories are not teacher samples. A model-run harness must
 keep scoring and expected outcomes outside the model-visible workspace and
 pass independent evidence into the same grader.
+
+## Run Aria Code against the fixture without help
+
+Use a trusted Aria Code build that implements `browser_only`; the driver does
+not bypass approvals. Start an Ollama server on literal loopback using a model
+already available locally. There is no remote-provider option in this driver.
+
+```sh
+python -m pip install playwright==1.62.0 mcp
+python browser/model_profile.py --aria /absolute/path/to/aria-code \
+  --model qwen3:1.7b --case-id profile-a --out runs/aria-profile-a
+```
+
+Run matching case IDs to compare models. The subprocess gets a fresh HOME and
+workspace, browser-only MCP controls, no provider credentials and no grader API.
+It cannot navigate to other services through the fixture. The trusted local
+executables and host isolation are still prerequisites; this is not a sandbox
+for an arbitrary external binary. Tool calls and stderr stay in the private
+output directory; retain the summary, not raw transcripts, when sharing results.
+The grader checks actual saves and reloads, and refuses to count out-of-scope
+tool attempts. A timeout or empty run does not pass even if the CLI exits 0.
