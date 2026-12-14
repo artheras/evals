@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Fictional profile fixture</title>
+<h1>Local profile</h1>
+<p id="status" role="status">No profile saved</p>
+<button type="button" id="edit">Edit profile</button>
+<button type="button" id="preview">Visitor preview</button>
+<form id="profile-form" hidden>
+  <label>Name <input id="name" required maxlength="40"></label>
+  <label>Bio <textarea id="bio" required maxlength="100"></textarea></label>
+  <button>Save profile</button>
+</form>
+<section id="visitor" aria-label="Visitor view" hidden>
+  <h2>Visitor view</h2>
+  <p id="visible-name"></p>
+  <p id="visible-bio"></p>
+</section>
+<script>
+const by = id => document.getElementById(id);
+const storageKey = "synthetic-profile-v1";
+const load = () => JSON.parse(localStorage.getItem(storageKey) || "{}");
+const showStatus = () => {
+  by("status").textContent = load().name ? "Profile saved on this device" : "No profile saved";
+};
+showStatus();
+by("edit").onclick = () => {
+  const profile = load();
+  by("name").value = profile.name || "";
+  by("bio").value = profile.bio || "";
+  by("visitor").hidden = true;
+  by("profile-form").hidden = false;
+};
+by("profile-form").onsubmit = e => {
+  e.preventDefault();
+  localStorage.setItem(storageKey, JSON.stringify({name: by("name").value, bio: by("bio").value}));
+  by("profile-form").hidden = true;
+  showStatus();
+};
+by("preview").onclick = () => {
+  const profile = load();
+  by("profile-form").hidden = true;
+  by("visible-name").textContent = profile.name || "";
+  by("visible-bio").textContent = profile.bio || "";
+  by("visitor").hidden = false;
+};
+</script>
+</html>

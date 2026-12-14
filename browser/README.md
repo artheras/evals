@@ -25,3 +25,23 @@ runtime/commit, elapsed time and assistance in the scorecard. Keep the public
 synthetic fixture code and grader open; never publish private holdout prompts,
 customer data, credentials or raw hosted-provider logs. Verify model and
 provider data terms before redistributing any teacher outputs.
+
+## Calibrate with an isolated Chromium fixture
+
+```sh
+python -m pip install playwright==1.62.0
+python -m playwright install --only-shell chromium
+python browser/calibrate_profile.py --out runs/browser-calibration
+```
+
+This launches a real headless browser with a disposable profile. All requests
+are intercepted; only the bundled fictional page can be loaded. The positive
+control saves, reloads, and renders the visitor preview. Negative controls do
+nothing, preview before reload, or attempt to leave the approved route. Each
+negative control must fail for its own reason; browser setup errors cannot turn
+a negative control green. The output directory must be new.
+
+The driver is scripted to test the grader. It does not invoke or compare AI
+models, and its trajectories are not teacher samples. A model-run harness must
+keep scoring and expected outcomes outside the model-visible workspace and
+pass independent evidence into the same grader.
