@@ -138,6 +138,7 @@ def outcome(out, event_path, exit_code):
     outside_tool = False
     attempted_observation = False
     provider_error = False
+    no_action = False
     with event_path.open("rb") as f:
         for raw in f:
             try:
@@ -153,10 +154,13 @@ def outcome(out, event_path, exit_code):
             if item.get("type") == "turn.completed":
                 error = str(item.get("error", "")).lower()
                 provider_error |= any(x in error for x in ("ollama", "provider", "response headers"))
+                no_action |= "model returned no visible response" in error or "model kept writing tool calls as text" in error
     if (out / "browser-setup-error").exists() or (attempted_observation and not (out / "browser-started").exists()):
         end = "setup_error"
     elif provider_error:
         end = "provider_error"
+    elif no_action:
+        end = "no_action"
     elif exit_code == 124:
         end = "timeout"
     else:

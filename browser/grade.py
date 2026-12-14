@@ -6,7 +6,7 @@ import sys
 
 SCHEMA = "aria.browser-eval.v1"
 STEPS = {"snapshot", "click", "fill", "reload", "press", "preview"}
-TERMINATIONS = {"completed", "timeout", "provider_error", "setup_error"}
+TERMINATIONS = {"completed", "timeout", "provider_error", "setup_error", "no_action"}
 
 
 def grade(events, termination, scope_ok):

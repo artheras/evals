@@ -52,6 +52,13 @@ class BrowserModelOutcomeTest(unittest.TestCase):
         agent = [{"type": "tool.started", "tool": "mcp__fixture__browser_observe"}]
         self.assertEqual(self.summary(agent, [], code=124, started=False)["termination"], "setup_error")
 
+    def test_connected_model_without_an_action_is_not_a_setup_failure(self):
+        agent = [{"type": "turn.completed", "error": "model returned no visible response or tool call"}]
+        result = self.summary(agent, [], code=1, started=False)
+        self.assertEqual(result["termination"], "no_action")
+        self.assertEqual(result["status"], "failed")
+        self.assertFalse(result["eligible_for_training_review"])
+
     def test_timeout_with_real_partial_browser_evidence_is_incomplete(self):
         x = self.summary([], [ev("snapshot"), ev("click")], code=124)
         self.assertEqual(x["status"], "failed")
