@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from aria_evals.cli import engine_identity, resolve_model
+from aria_evals.cli import engine_identity, provider_contract, resolve_model
 from aria_evals.catalog import validate_catalog
 from solutions import SOLUTIONS
 
@@ -52,8 +52,12 @@ def test_native_engine_does_not_score_a_hack_as_pass(hack):
 
 
 def test_native_provider_contract_keeps_explicit_routing():
-    assert resolve_model("chatgpt", "demo-model") == ("openai", "openai/demo-model")
-    assert resolve_model("openai", "openai/demo-model") == ("openai", "openai/demo-model")
-    assert resolve_model("ollama", "hf.co/example/model") == ("ollama", "ollama/hf.co/example/model")
+    known, normalize = provider_contract()
+    primary, other = sorted({normalize(name) for name in known})[:2]
+    assert resolve_model(primary, "demo-model") == (primary, primary + "/demo-model")
+    assert resolve_model(primary, primary + "/demo-model") == (primary, primary + "/demo-model")
+    assert resolve_model(primary, "model-registry.example/team/demo-model") == (
+        primary, primary + "/model-registry.example/team/demo-model"
+    )
     with pytest.raises(ValueError):
-        resolve_model("openai", "anthropic/demo-model")
+        resolve_model(primary, other + "/demo-model")

@@ -80,45 +80,19 @@ def test_an_incomplete_price_table_is_refused(tmp_path, override):
         load_prices(prices(tmp_path, **override))
 
 
-WORKFLOW = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "model-eval.yml"
-
-
-def test_model_runs_are_started_by_hand_and_cannot_write_to_the_repository():
-    doc = yaml.safe_load(WORKFLOW.read_text())
-    triggers = doc.get(True) or doc.get("on")
-    assert set(triggers) == {"workflow_dispatch"}
-    assert doc["permissions"] == {"contents": "read"}
-    steps = doc["jobs"]["evaluate"]["steps"]
-    assert any("aria-evals check" in str(step.get("run", "")) for step in steps)
-    text = WORKFLOW.read_text()
-    assert "secrets.OPENAI_API_KEY" in text and "echo $OPENAI_API_KEY" not in text
-    for step in steps:
-        uses = step.get("uses", "")
-        if uses:
-            assert "@" in uses and len(uses.split("@")[1].split()[0]) == 40, f"pin {uses} to a commit"
-
-
-def test_only_the_selected_providers_key_reaches_any_step():
-    # The agent runs shell commands without prompts and inherits the run step's environment.
-    doc = yaml.safe_load(WORKFLOW.read_text())
-    for step in doc["jobs"]["evaluate"]["steps"]:
-        env = step.get("env", {})
-        assert not [name for name in env if name.endswith("_API_KEY")], step.get("name")
-        with_secrets = [name for name, value in env.items() if "secrets." in str(value)]
-        assert with_secrets in ([], ["SELECTED_KEY"]), step.get("name")
-        if with_secrets:
-            value = " ".join(env["SELECTED_KEY"].split())
-            for provider in ("openai", "deepseek", "google", "anthropic"):
-                assert f"(inputs.provider == '{provider}' && secrets.{provider.upper()}_API_KEY)" in value
-            assert value.endswith("|| '' }}")
-    assert doc.get("env") is None and doc["jobs"]["evaluate"].get("env") is None
-
-
-def test_workflow_inspects_aggregate_and_uploads_no_raw_per_task_results():
-    doc = yaml.safe_load(WORKFLOW.read_text())
-    steps = doc["jobs"]["evaluate"]["steps"]
-    runner = next(step["run"] for step in steps if step.get("name") == "Run the suite")
-    assert "python -m aria_evals.workflow_result" in runner
-    assert "cat runs/model/summary.json" not in runner
-    upload = next(step for step in steps if step.get("uses", "").startswith("actions/upload-artifact@"))
-    assert set(upload["with"]["path"].split()) == {"runs/model/summary.json", "runs/model/manifest.json"}
+def test_public_workflows_are_model_free_and_do_not_use_secrets():
+    directory = Path(__file__).resolve().parents[1] / ".github" / "workflows"
+    workflows = sorted((*directory.glob("*.yml"), *directory.glob("*.yaml")))
+    assert workflows
+    assert any(path.stem == "proof" for path in workflows)
+    for workflow in workflows:
+        text = workflow.read_text()
+        doc = yaml.safe_load(text)
+        assert doc["permissions"] == {"contents": "read"}
+        assert "secrets." not in text
+        assert "aria-evals run" not in text
+        for job in doc["jobs"].values():
+            for step in job.get("steps", []):
+                uses = step.get("uses")
+                if uses:
+                    assert "@" in uses and len(uses.split("@")[1].split()[0]) == 40

@@ -152,8 +152,8 @@ def test_render_leaderboard_sorts_by_completion_rate_and_skips_preflight():
         "schema_version": 1,
         "context": {
             "run_kind": "model_evaluation",
-            "model": "openai/low",
-            "provider": "openai",
+            "model": "example-provider/low",
+            "provider": "example-provider",
             "repeat": 3,
             "engine_commit": "abcdef1234567",
             "catalog_sha256": "1234567890abc",
@@ -174,5 +174,5 @@ def test_render_leaderboard_sorts_by_completion_rate_and_skips_preflight():
     lines = table.splitlines()
     assert len(lines) == 4
     assert "`google/high`" in lines[2]
-    assert "`openai/low`" in lines[3]
+    assert "`example-provider/low`" in lines[3]
     assert "$0.2500" in lines[2]

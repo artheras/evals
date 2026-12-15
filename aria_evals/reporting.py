@@ -32,7 +32,7 @@ def usage_summary(native_usage, trials: int):
     if reported > trials:
         raise ValueError("More trials reported usage than were run")
     totals = {key: _count(native_usage.get(key, 0)) for key in TOKEN_KEYS}
-    # A record of nothing but zeros is a missing report, not a free run: OpenAI and DeepSeek
+    # A record of nothing but zeros is a missing report, not a free run: Some engines
     # streams once recorded 0 tokens. Only the aggregate is visible here; the engine decides
     # whether one trial's all-zero record counts towards ``reported`` (see the README).
     if reported == 0 or not any(totals.values()):

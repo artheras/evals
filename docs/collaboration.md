@@ -23,7 +23,7 @@ The public catalog installs a pinned Aria Code engine and calls its official eva
 
 Public CI (the `Proof` workflow, on pull requests and pushes to `main`) validates the catalog, calibrates the graders with correct and incorrect solutions and planted hacks, and exercises the model-free preflight. It uses no model secrets and makes no model calls. Contributors can reproduce these checks before opening a pull request.
 
-The `Model evaluation` workflow is separate: a maintainer starts it by hand for one provider and model. It reads that provider's API key from repository secrets, places only that key in the step that runs the agent, and spends provider credit. It never runs on pull requests.
+Model-backed evaluation is an explicit local or private operation. The public repository has no credential-backed model workflow.
 
 The private bank stays in its existing private repository. This public repository does not fetch it, depend on access tokens for it, or include its files, Git history, examples, answers, or raw run logs. An agent's ability to access a grader on the host cannot be treated as a secrecy boundary. Holdout execution must retain the private controller's trusted grading and isolation controls.
 
@@ -33,7 +33,7 @@ The private bank stays in its existing private repository. This public repositor
 2. Select an immutable engine revision for this catalog. Update the registry pin and validate installation identity, positive and negative grader calibration, and the model-free preflight.
 3. Run public model evaluations explicitly in a trusted environment. Record the catalog digest and revision, engine revision, provider and model, repetition count, timeout, run kind, and all outcome counts.
 4. In the private repository, independently select and review the runtime revision before running the confidential suite. A public pull request must not receive private credentials or private grader files.
-5. A maintainer reviews private results locally and decides whether to release an aggregate. The export must omit prompts, answers, grader content, per-task identifiers, transcripts, file diffs, and raw logs. Preserve methodology and outcome counts so errors and invalid trials remain visible.
+5. A maintainer reviews private results locally and decides whether to release an aggregate. The export must omit model/provider identities, prompts, answers, grader content, per-task identifiers, transcripts, file diffs, and raw logs. Keep full provenance on the evaluator side. Preserve methodology and outcome counts so errors and invalid trials remain visible.
 
 Model-running automation, when added, should require an explicit trusted trigger and configured credentials. Public pull requests should continue to run offline checks only. A private controller can consume public runtime artifacts; a public job should not pull the private bank.
 

@@ -4,7 +4,7 @@
 
 A public catalog of 30 synthetic tasks with executable graders, reference solutions, and known-wrong answers for calibration. Each grader is withheld during the agent's attempt. The catalog is public, so its scores do not measure performance on unseen tasks.
 
-[Browse tasks](evals/suites/public.yaml) · [View archived results](results/README.md) · [Run locally](#run-locally)
+[Browse tasks](evals/suites/public.yaml) · [View results policy](results/README.md) · [Run locally](#run-locally)
 
 ## What counts as done
 
@@ -68,7 +68,7 @@ aria-evals run \
 aria-evals diff runs/baseline runs/candidate
 ```
 
-The GitHub **Model evaluation** workflow is manual and may also incur provider charges. **Proof** runs without model credentials; it checks the catalog and grader behavior. Share reviewed aggregates, not raw model output. Missing usage or cost is unknown, not zero. See [task layout and report fields](docs/task-anatomy.md) for details.
+Public GitHub CI runs **Proof** only. Model-backed runs are explicit local/private operations and may incur provider charges. Share reviewed aggregates, not raw model output. Missing usage or cost is unknown, not zero. See [task layout and report fields](docs/task-anatomy.md) for details.
 
 </details>
 
