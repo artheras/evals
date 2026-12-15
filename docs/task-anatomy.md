@@ -53,8 +53,8 @@ aria-evals diff runs/baseline runs/candidate
     "catalog_dirty": false,
     "engine_commit": "e5d4d4be2a5e0a07d46091ace5363e74aba05c58",
     "engine_version": "0.165.0",
-    "model": "openai/example-model",
-    "provider": "openai",
+    "model": "example-provider/example-model",
+    "provider": "example-provider",
     "repeat": 3,
     "solve_timeout_seconds": 900
   },

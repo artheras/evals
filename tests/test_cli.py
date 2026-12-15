@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def fake_engine(monkeypatch):
     monkeypatch.setattr(cli, "engine_identity", lambda engine: {
         "engine_commit": engine["commit"], "engine_version": engine["distribution_version"]})
-    monkeypatch.setattr(cli, "provider_contract", lambda: ({"openai", "anthropic", "ollama"}, str.lower))
+    monkeypatch.setattr(cli, "provider_contract", lambda: ({"provider-a", "provider-b", "provider-local"}, str.lower))
 
 
 def fake_runner(monkeypatch, *, missing=False):
@@ -55,24 +55,24 @@ def test_explicit_model_settings_reach_runner(monkeypatch, tmp_path):
     fake_engine(monkeypatch)
     calls = fake_runner(monkeypatch)
     output = tmp_path / "run"
-    assert cli.main(["--root", str(ROOT), "run", "--model", "example-model", "--provider", "openai",
+    assert cli.main(["--root", str(ROOT), "run", "--model", "example-model", "--provider", "provider-a",
                      "--repeat", "2", "--solve-timeout", "60", "--output", str(output)]) == 1
     command, options = calls[0]
-    assert "--check" not in command and command[command.index("--model") + 1] == "openai/example-model"
+    assert "--check" not in command and command[command.index("--model") + 1] == "provider-a/example-model"
     assert command[command.index("--repeat") + 1] == "2"
     assert command[command.index("--solve-timeout") + 1] == "60"
-    assert options["env"]["ARIA_LLM_PROVIDER"] == "openai"
+    assert options["env"]["ARIA_LLM_PROVIDER"] == "provider-a"
     summary = json.loads((output / "summary.json").read_text())
     assert summary["trials"] == 2 * validate_catalog(ROOT)["task_count"] and summary["performance"]["completion_rate_all_trials"] == 0
-    assert summary["context"]["model"] == "openai/example-model"
+    assert summary["context"]["model"] == "provider-a/example-model"
 
 
 def test_conflicting_model_provider_does_not_run(monkeypatch, tmp_path):
     fake_engine(monkeypatch)
     calls = fake_runner(monkeypatch)
     output = tmp_path / "run"
-    assert cli.main(["--root", str(ROOT), "run", "--model", "anthropic/example-model",
-                     "--provider", "openai", "--output", str(output)]) == 2
+    assert cli.main(["--root", str(ROOT), "run", "--model", "provider-b/example-model",
+                     "--provider", "provider-a", "--output", str(output)]) == 2
     assert not calls and not output.exists()
 
 
@@ -140,8 +140,8 @@ def test_diff_command_compares_run_directories(tmp_path, capsys):
             "run_kind": "model_evaluation",
             "catalog_sha256": "abc",
             "engine_commit": "def",
-            "model": "openai/m1",
-            "provider": "openai",
+            "model": "provider-a/m1",
+            "provider": "provider-a",
             "repeat": 1,
             "solve_timeout_seconds": 900,
         },
@@ -156,7 +156,7 @@ def test_diff_command_compares_run_directories(tmp_path, capsys):
         "cost_usd": 0.5,
     }
     candidate = json.loads(json.dumps(base))
-    candidate["context"]["model"] = "openai/m2"
+    candidate["context"]["model"] = "provider-a/m2"
     candidate["counts"] = {"pass": 15, "fail": 15, "invalid": 0, "error": 0}
     candidate["performance"]["completion_rate_all_trials"] = 0.5
     candidate["cost_usd"] = 0.75
@@ -186,8 +186,8 @@ def test_leaderboard_command_reads_directory_json(tmp_path, capsys):
         "schema_version": 1,
         "context": {
             "run_kind": "model_evaluation",
-            "model": "google/gemini-3.5-flash",
-            "provider": "google",
+            "model": "example-provider/example-model",
+            "provider": "example-provider",
             "repeat": 3,
             "engine_commit": "e5d4d4be2a5e0a07d46091ace5363e74aba05c58",
             "catalog_sha256": "d44056f348d0efd3ca7bcf5a90df954dfb25b8232a6fd744534517b3de426351",
@@ -201,11 +201,11 @@ def test_leaderboard_command_reads_directory_json(tmp_path, capsys):
         },
         "cost_usd": 0.42,
     }
-    (results_dir / "gemini.json").write_text(json.dumps(summary))
+    (results_dir / "example-run.json").write_text(json.dumps(summary))
     assert cli.main(["leaderboard", str(results_dir), "--format", "json"]) == 0
     rows = json.loads(capsys.readouterr().out)
     assert len(rows) == 1
-    assert rows[0]["model"] == "google/gemini-3.5-flash"
+    assert rows[0]["model"] == "example-provider/example-model"
     assert rows[0]["completion_rate_all_trials"] == 0.9
 
 

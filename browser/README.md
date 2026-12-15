@@ -55,7 +55,7 @@ already available locally. There is no remote-provider option in this driver.
 ```sh
 python -m pip install playwright==1.62.0 mcp
 python browser/model_profile.py --aria /absolute/path/to/aria-code \
-  --model qwen3:1.7b --case-id profile-a --out runs/aria-profile-a
+  --model YOUR_LOCAL_MODEL --case-id profile-a --out runs/aria-profile-a
 ```
 
 Run matching case IDs to compare models. The subprocess gets a fresh HOME and

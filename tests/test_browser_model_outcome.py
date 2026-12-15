@@ -47,7 +47,7 @@ class BrowserModelOutcomeTest(unittest.TestCase):
         self.assertFalse(x["checks"]["scope_ok"])
 
     def test_unavailable_provider_or_browser_reported_as_blocked(self):
-        agent = [{"type": "turn.completed", "error": "Ollama returned HTTP 500"}]
+        agent = [{"type": "turn.completed", "error": "Local provider returned HTTP 500"}]
         self.assertEqual(self.summary(agent, [], code=1)["status"], "blocked")
         agent = [{"type": "tool.started", "tool": "mcp__fixture__browser_observe"}]
         self.assertEqual(self.summary(agent, [], code=124, started=False)["termination"], "setup_error")
