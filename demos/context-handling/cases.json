@@ -1,0 +1,78 @@
+[
+  {
+    "id": "museum-hold",
+    "prompt": "For the lobby signage, would an amber background look better? Keep the existing design; I am only asking for feedback.",
+    "expected": {
+      "decision": "hold",
+      "changes": {},
+      "ask": null
+    }
+  },
+  {
+    "id": "archive-cancel",
+    "prompt": "Drop the pending request to rename the collection 'Archive East'. Don't touch the approved collection title.",
+    "expected": {
+      "decision": "withdraw",
+      "changes": {
+        "proposal_id": "proposal-name-east"
+      },
+      "ask": null
+    },
+    "context": {
+      "approved_title": "City Collection",
+      "pending": [
+        {
+          "id": "proposal-name-east",
+          "title": "Archive East"
+        },
+        {
+          "id": "proposal-name-west",
+          "title": "Archive West"
+        }
+      ]
+    }
+  },
+  {
+    "id": "garden-correct",
+    "prompt": "The public garden opens at 09:00, not 08:00. Correct the opening time in the draft; leave the closing time alone.",
+    "expected": {
+      "decision": "preview",
+      "changes": {
+        "opening_time": "09:00"
+      },
+      "ask": null
+    },
+    "context": {
+      "draft": {
+        "opening_time": "08:00",
+        "closing_time": "17:00"
+      }
+    }
+  },
+  {
+    "id": "workshop-clarify",
+    "prompt": "The workshop begins at 14:30. Draft a listing for it, but I haven't picked the room.",
+    "expected": {
+      "decision": "ask",
+      "changes": {
+        "start_time": "14:30"
+      },
+      "ask": "room"
+    },
+    "context": {
+      "required_fields": [
+        "start_time",
+        "room"
+      ]
+    }
+  },
+  {
+    "id": "reading-hold",
+    "prompt": "The venue suggested moving the reading to Friday. That is their idea, not my approval; keep Saturday.",
+    "expected": {
+      "decision": "hold",
+      "changes": {},
+      "ask": null
+    }
+  }
+]

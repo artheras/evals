@@ -28,6 +28,8 @@ Only compare runs with matching catalog, engine, and run settings. Eight tasks o
 
 Private holdout tasks, raw traces, and customer data are not published here.
 
+[Context handling demos](demos/context-handling/README.md) provide a separate five-case offline grader for corrections, negation, withdrawal, and clarification.
+
 ## Run locally
 
 Use Python 3.12 or 3.13 on a POSIX system. Install a C compiler for firmware checks. No model key is needed for these checks.
