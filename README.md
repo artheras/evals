@@ -1,14 +1,19 @@
 # Aria Evals
 
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-64748b?style=flat-square)](LICENSE)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776ab?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
+[![Aria Code](https://img.shields.io/badge/engine-aria--code-111827?style=flat-square)](https://github.com/artheras/aria-code)
+
 **Did the system actually finish the task?**
 
-Aria Evals contains reproducible public checks for task completion, context handling, and browser evidence. Each entry below measures something different.
+Aria Evals contains reproducible public checks for task completion, context handling, browser evidence, and model checkpoint calibration. Each entry below measures something different.
 
 | Start here | What it checks | How to start |
 | --- | --- | --- |
 | [Task Catalog](evals/suites/public.yaml) | 30 synthetic tasks with executable graders and reference controls | [Run the catalog locally](#run-the-task-catalog-locally) |
 | [Context Handling Demos](demos/context-handling/README.md) | 5 independent examples of correction, negation, withdrawal, and clarification | Run the offline Python grader; no dependencies or model calls |
 | [Browser Evidence Grader](browser/README.md) | Whether a recorded browser action was saved and independently verified after reload | Score a recorded fixture or run the scripted calibration |
+| [Colab Checkpoint Evaluator](scripts/eval_colab_checkpoint.py) | 8 synthetic checks for tool-call JSON, screen bbox targeting, safety refusal, and missing-data honesty | [Evaluate a Colab checkpoint](#evaluate-a-colab-or-custom-checkpoint) |
 
 The demos and browser grader are **not part of the 30-task catalog**. Public examples and calibration are not evidence of performance on unseen tasks. A task-run result describes the tested system and configuration, not the underlying model in isolation.
 
@@ -75,6 +80,37 @@ aria-evals diff runs/baseline runs/candidate
 Public GitHub CI runs **Proof** only. Model-backed runs are explicit local/private operations and may incur provider charges. Share reviewed aggregates, not raw model output. Missing usage or cost is unknown, not zero. See [task layout and report fields](docs/task-anatomy.md) for details.
 
 </details>
+
+## Evaluate a Colab or Custom Checkpoint
+
+Use the stdlib-only evaluator [`scripts/eval_colab_checkpoint.py`](scripts/eval_colab_checkpoint.py) to smoke-check any Google Colab checkpoint or OpenAI-compatible endpoint (vLLM, Cloud Run, Ollama):
+
+```bash
+# Public synthetic smoke suite
+python scripts/eval_colab_checkpoint.py \
+  --endpoint http://localhost:8000 \
+  --model aria \
+  --out results/ckpt-eval.json \
+  --min-rate 0.85
+
+# Run against your PRIVATE holdout suite (kept outside this repo)
+python scripts/eval_colab_checkpoint.py \
+  --cases /path/to/private/holdout_cases.jsonl \
+  --endpoint http://localhost:8000 \
+  --model aria \
+  --out /path/to/private/results/ckpt-eval.json
+```
+
+Offline JSONL scoring (`--predictions preds.jsonl` with `{"id": "...", "response": "..."}`) is also supported.
+
+## Public vs. Private Boundary
+
+| Belongs in this **Public** repo | Must stay in a **Private** repo / bucket |
+| --- | --- |
+| Generic grading harnesses, CLIs, and isolation rules | Private holdout eval suites & real business cases |
+| Synthetic calibration cases (30-task catalog, 8-case Colab smoke suite) | Real user prompts, screenshots, Leap recordings, failure traces |
+| Reviewed aggregate metrics (no raw outputs or secrets) | Model weights, LoRA adapters, training corpora, Colab notebooks |
+| Public methodology, schemas, and docs | API keys, `.env` files, tenant data, customer exports |
 
 ## Contribute
 
