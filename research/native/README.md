@@ -19,3 +19,48 @@ Aria Native is an early random-initialization language-model research prototype,
 
 
 All three seeds improved on the independent-at-run English text. The lower-BPB configuration beat the matched unigram baseline; the independent English test remained behind the matched bigram baseline. This is evidence of small-scale language-model learning, not of general intelligence or production readiness. No weights, raw data, private paths, holdout examples, or task scores are published here. No third-party model comparison is included.
+
+## Fixed-budget learning-rate comparison: P1h (December 22, 2026)
+
+- Same 908,032-parameter architecture, three paired seeds, fixed continuation from step 300 to step 500, 1,200 additional optimizer updates on CPU.
+- Both learning rates used identical training exposure within each seed. The higher tested learning rate (0.0003) gave lower mean BPB than 0.0001. All evaluations in this comparison were previously consumed regressions, not new blind tests.
+
+| Evaluation | Step 300 | Step 500 (0.0001) | Step 500 (0.0003) | Matched bigram |
+|---|---:|---:|---:|---:|
+| Prior corpus regression | 3.954 | 3.882 | 3.868 | 4.146 |
+| Technical corpus regression | 3.750 | 3.628 | 3.555 | 3.320 |
+| Infrastructure technical-text regression | 4.058 | 3.941 | 3.876 | 3.713 |
+| English technical-text regression | 3.398 | 3.300 | 3.239 | 2.914 |
+
+No architecture expansion or production checkpoint replacement was performed. The improvement does not establish reasoning or task proficiency.
+
+## Frozen-checkpoint generalization: P1i (December 22, 2026)
+
+An independent-at-run bilingual technical-prose set (128 records, paired translations) was evaluated using nine existing checkpoints across three seeds. No optimizer updates were performed. The source material was held apart from training; it is now consumed and will be treated as regression data. Translations are not independent authorship.
+
+| Evaluation | Step 300 | Step 500 (0.0001) | Step 500 (0.0003) | Matched bigram (step 500) |
+|---|---:|---:|---:|---:|
+| Overall | 3.762 | 3.628 | 3.544 | 3.282 |
+| English | 3.587 | 3.486 | 3.426 | 3.120 |
+| Chinese | 3.957 | 3.785 | 3.674 | 3.460 |
+
+All three seeds improved relative to step 300; both languages remained behind the matched bigram baseline. This measures predictive text loss, not code execution, translation accuracy, or instruction-following.
+
+## Matched-exposure corpus diversification: P2a (December 22, 2026)
+
+A fixed continuation from step 500 to 700 used three paired seeds and 1,200 additional actual optimizer updates. The diverse arm replaced four of sixteen segments per batch with historical natural prose spanning four domains. Paired arms matched raw UTF-8 byte exposure, not necessarily token count. There were 1,200 added training segments and 300 held-out segments from separate books and authors within the same provider. The held-out set is now consumed.
+
+| Evaluation | Step 500 | Step 700 control | Step 700 diverse | Diverse matched bigram |
+|---|---:|---:|---:|---:|
+| Prior corpus regression | 3.868 | 3.784 | 3.707 | 3.839 |
+| Technical corpus regression | 3.555 | 3.456 | 3.461 | 3.289 |
+| Infrastructure technical-text regression | 3.876 | 3.779 | 3.787 | 3.690 |
+| English technical-text regression | 3.239 | 3.119 | 3.134 | 2.896 |
+| Bilingual technical-text regression | 3.544 | 3.425 | 3.426 | 3.261 |
+| Historical prose held out by author (at run time) | 3.911 | 3.834 | 3.615 | 3.802 |
+| Historical prose, English | 3.296 | 3.215 | 3.170 | 3.034 |
+| Historical prose, Chinese | 4.535 | 4.464 | 4.066 | 4.581 |
+
+The diverse arm improved pooled historical-prose BPB by 5.73% relative to the control, with improvement in every paired seed. Chinese historical prose beat its matched bigram, but English did not. All technical regressions improved relative to step 500, while their aggregate BPB was slightly worse than the control at step 700. The corpus is historical prose, not a modern general-language or task-level benchmark. Both experimental arms remain retained. No scaling or release decision is made from these measurements.
+
+These reports contain reviewed research-level aggregate measurements only. No experiment here is a formal product benchmark or a general intelligence claim.
