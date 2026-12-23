@@ -20,10 +20,11 @@ Aria Native is an early random-initialization language-model research prototype,
 
 All three seeds improved on the independent-at-run English text. The lower-BPB configuration beat the matched unigram baseline; the independent English test remained behind the matched bigram baseline. This is evidence of small-scale language-model learning, not of general intelligence or production readiness. No weights, raw data, private paths, holdout examples, or task scores are published here. No third-party model comparison is included.
 
-## Fixed-budget learning-rate comparison: P1h (December 22, 2026)
+## Learning-rate continuation: P1h (December 22, 2026; corrected December 23)
 
-- Same 908,032-parameter architecture, three paired seeds, fixed continuation from step 300 to step 500, 1,200 additional optimizer updates on CPU.
-- Both learning rates used identical training exposure within each seed. The higher tested learning rate (0.0003) gave lower mean BPB than 0.0001. All evaluations in this comparison were previously consumed regressions, not new blind tests.
+- Same 908,032-parameter architecture, three paired seeds, nominal checkpoint index 300 to 500, 1,200 additional optimizer updates on CPU.
+- Both branches used identical training exposure within each seed. The branch labeled 0.0003 had lower observed mean BPB than the 0.0001 branch. All evaluations were previously consumed regressions, not new blind tests.
+- **Correction (December 23, 2026):** A post-run checkpoint audit across all three seeds confirmed that the second branch inherited optimizer state mutated by the first branch, despite reloading identical parent model weights. Each branch performed 200 new updates; the actual optimizer counters at the nominal step 500 endpoints were 500 and 700, respectively. The observed BPB values are retained, but the contrast does not isolate the effect of learning rate. No treatment-effect, scaling, or promotion decision is supported by this comparison.
 
 | Evaluation | Step 300 | Step 500 (0.0001) | Step 500 (0.0003) | Matched bigram |
 |---|---:|---:|---:|---:|
@@ -44,11 +45,11 @@ An independent-at-run bilingual technical-prose set (128 records, paired transla
 | English | 3.587 | 3.486 | 3.426 | 3.120 |
 | Chinese | 3.957 | 3.785 | 3.674 | 3.460 |
 
-All three seeds improved relative to step 300; both languages remained behind the matched bigram baseline. This measures predictive text loss, not code execution, translation accuracy, or instruction-following.
+All three seeds improved relative to step 300; both languages remained behind the matched bigram baseline. These frozen-checkpoint measurements remain descriptive; the step 500 branches inherit the P1h optimizer-state confound described above, so their differences do not isolate the effect of learning rate. This measures predictive text loss, not code execution, translation accuracy, or instruction-following.
 
-## Matched-exposure corpus diversification: P2a (December 22, 2026)
+## Matched-exposure corpus diversification: P2a (December 22, 2026; corrected December 23)
 
-A fixed continuation from step 500 to 700 used three paired seeds and 1,200 additional actual optimizer updates. The diverse arm replaced four of sixteen segments per batch with historical natural prose spanning four domains. Paired arms matched raw UTF-8 byte exposure, not necessarily token count. There were 1,200 added training segments and 300 held-out segments from separate books and authors within the same provider. The held-out set is now consumed.
+A continuation from nominal checkpoint index 500 to 700 used three paired seeds and 1,200 additional actual optimizer updates. The diverse arm replaced four of sixteen segments per batch with historical natural prose spanning four domains. Paired arms matched raw UTF-8 byte exposure, not necessarily token count. There were 1,200 added training segments and 300 held-out segments from separate books and authors within the same provider. The held-out set is now consumed.
 
 | Evaluation | Step 500 | Step 700 control | Step 700 diverse | Diverse matched bigram |
 |---|---:|---:|---:|---:|
@@ -61,6 +62,10 @@ A fixed continuation from step 500 to 700 used three paired seeds and 1,200 addi
 | Historical prose, English | 3.296 | 3.215 | 3.170 | 3.034 |
 | Historical prose, Chinese | 4.535 | 4.464 | 4.066 | 4.581 |
 
-The diverse arm improved pooled historical-prose BPB by 5.73% relative to the control, with improvement in every paired seed. Chinese historical prose beat its matched bigram, but English did not. All technical regressions improved relative to step 500, while their aggregate BPB was slightly worse than the control at step 700. The corpus is historical prose, not a modern general-language or task-level benchmark. Both experimental arms remain retained. No scaling or release decision is made from these measurements.
+The diverse arm had 5.73% lower observed pooled historical-prose BPB than the control, with a lower value in every paired seed. Chinese historical prose beat its matched bigram, but English did not. All technical regressions improved relative to the nominal step 500 parent, while their aggregate BPB was slightly worse than the control at nominal step 700. The corpus is historical prose, not a modern general-language or task-level benchmark.
 
-These reports contain reviewed research-level aggregate measurements only. No experiment here is a formal product benchmark or a general intelligence claim.
+**Correction (December 23, 2026):** The checkpoint audit confirmed the same optimizer-state sharing defect in P2a across all three seeds. The actual optimizer counters at the nominal step 700 endpoints were 900 (control) and 1100 (diverse); each branch performed 200 new updates. The upstream parent also carries P1h's optimizer-state history. These data therefore do not isolate corpus-composition effects. Both arms and historical measured values are retained; a fresh, optimizer-isolated comparison is required before a causal claim. No scaling or release decision is made from these measurements.
+
+The December 23 correction changes experimental interpretation, not the numeric BPB tables. P1g independently loaded each branch and all inspected terminal optimizer counters matched at 300; the specific cross-branch optimizer-state sharing defect was not detected in that phase. Subsequent affected comparisons will remain descriptive until a controlled rerun is independently reviewed.
+
+These reports contain research-level aggregate measurements only. No experiment here is a formal product benchmark or a general intelligence claim.
