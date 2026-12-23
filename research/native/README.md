@@ -69,3 +69,24 @@ The diverse arm had 5.73% lower observed pooled historical-prose BPB than the co
 The December 23 correction changes experimental interpretation, not the numeric BPB tables. P1g independently loaded each branch and all inspected terminal optimizer counters matched at 300; the specific cross-branch optimizer-state sharing defect was not detected in that phase. Subsequent affected comparisons will remain descriptive until a controlled rerun is independently reviewed.
 
 These reports contain research-level aggregate measurements only. No experiment here is a formal product benchmark or a general intelligence claim.
+
+## Independent native initialization and capacity study: P6a–P6e (December 23, 2026)
+
+Two new randomly initialized research architectures (891,648 and 4,935,680 parameters) used a shared self-trained tokenizer and rotary position encoding. Three independent seeds per size used matched within-seed training sequences; each continuation restored its own optimizer state. The models are not the earlier 908,032-parameter line. These model sizes are experimental prototypes, not released weights.
+
+P6a–P6d total 6,600 actual optimizer updates across all seeds and sizes. P6d ends at step 1,100 per branch, with approximately 570,000 cumulative prediction targets per branch (including end-of-sequence targets, not unique tokens). P6e is a separate 1,800-update diagnostic fork, not an addition to the promoted lineage. The study used existing CPU resources.
+
+Mean text-prediction bits per UTF-8 byte (content only; lower is better) on separate public-source natural-prose research evaluations, compared within each stage:
+
+| Stage | Small: parent to endpoint, A / B | Large: parent to endpoint, A / B | Matched bigram at endpoint, A / B |
+|---|---|---|---|
+| P6a (step 100) | 3.912 / 3.910 | 3.884 / 3.874 | 3.920 / 3.924 |
+| P6b (100 to 300) | 3.870 to 3.679 / 4.127 to 3.941 | 3.845 to 3.515 / 4.126 to 3.717 | 3.389 / 3.511 |
+| P6c (300 to 600) | 3.921 to 3.492 / 3.606 to 3.287 | 3.730 to 3.411 / 3.467 to 3.173 | 3.486 / 3.200 |
+| P6d (600 to 1,100) | 3.354 to 3.095 / 3.317 to 3.007 | 3.240 to 2.999 / 3.191 to 2.883 | 3.172 / 3.128 |
+
+P6a reports the endpoint only. Different held-out source documents were used in each stage; the rows are not a single longitudinal benchmark. Sources were segregated from training and screened for exact and near duplicates; semantic isolation is not guaranteed. Text segments from the same documents are correlated. In P6d, both sizes beat the matched bigram overall, but the larger model's advantage over the smaller one was only about 3.1% and 4.1% on the two sets, below the internal 5% paired threshold. More training data and steps were introduced together; the experiment does not isolate corpus composition or extrapolate to larger models.
+
+P6e tested actual prior-exposure replay at 0%, 15%, and 30% with matched token and byte budgets. Differences in fresh natural-text loss were small (less than 0.5% between the larger model's replay arms); none met the separate 3% improvement threshold over the parent on both new sets. The parent was retained. Results are descriptive paired-seed research measurements, not statistical significance claims.
+
+These verified internal receipts do not constitute a third-party replication. Accurate instruction following, exact copying, multi-step relation understanding, general task performance, and safety have not been established. No weights or holdout contents are released and no formal benchmark score, production readiness, or scale-up claim is made.
