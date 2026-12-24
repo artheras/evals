@@ -90,3 +90,20 @@ P6a reports the endpoint only. Different held-out source documents were used in 
 P6e tested actual prior-exposure replay at 0%, 15%, and 30% with matched token and byte budgets. Differences in fresh natural-text loss were small (less than 0.5% between the larger model's replay arms); none met the separate 3% improvement threshold over the parent on both new sets. The parent was retained. Results are descriptive paired-seed research measurements, not statistical significance claims.
 
 These verified internal receipts do not constitute a third-party replication. Accurate instruction following, exact copying, multi-step relation understanding, general task performance, and safety have not been established. No weights or holdout contents are released and no formal benchmark score, production readiness, or scale-up claim is made.
+
+## Native language exposure and frozen transfer study: P6f–P6g and P6s (December 23–24, 2026)
+
+The same independently initialized 891,648- and 4,935,680-parameter prototypes continued from step 1,100 to step 1,600 (P6f; 3,000 optimizer updates across six branches) and then to step 2,050 (P6g; 2,700 updates). At the latter checkpoint, each branch had approximately 1.01 million cumulative prediction targets, including EOS; this is exposure, not distinct tokens or the sum across seeds. Each within-seed pair used identical sequences. All runs used existing CPU resources.
+
+Three-seed mean content bits per UTF-8 byte (lower is better) on newly segregated public-source natural-text research evaluations:
+
+| Stage | Small: parent to candidate, A / B | Large: parent to candidate, A / B | Matched bigram at candidate, A / B |
+| --- | --- | --- | --- |
+| P6f | 3.153 to 3.023 / 3.159 to 2.987 | 3.046 to 2.894 / 3.058 to 2.870 | 3.195 / 3.214 |
+| P6g | 2.972 to 2.897 / 2.918 to 2.834 | 2.887 to 2.805 / 2.779 to 2.723 | 3.086 / 3.070 |
+
+The larger candidate improved by 4.98% / 6.15% in P6f but only 2.81% / 2.05% in P6g. Different source batches, data composition, and training exposure preclude a causal comparison or a single continuous benchmark curve. The larger model's matched-exposure advantage was below the internal 5% dual-batch scaling threshold in both stages. P6g did not meet the internal 3% dual-batch continuation threshold.
+
+A separate frozen natural-text transfer check (P6s, zero weight updates) measured the same source batches across previously saved checkpoints. For the larger prototype, P6d to P6g changed mean BPB from 3.179 to 2.954 and 3.125 to 2.930, respectively. This supports natural-text prediction improvement across exposure levels, not an equal-compute causal study or demonstrated reasoning. The P6g size advantage on these two sets was 2.80% / 3.13%, still below the scaling threshold.
+
+These are reviewed internal aggregate measurements, not third-party replication; source segregation and duplicate screening do not establish semantic isolation. Exact reproduction and consistent relational reasoning remain unresolved, no candidate was promoted, and no general task or safety score, weight release, or production claim is made.
