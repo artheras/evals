@@ -107,3 +107,18 @@ The larger candidate improved by 4.98% / 6.15% in P6f but only 2.81% / 2.05% in 
 A separate frozen natural-text transfer check (P6s, zero weight updates) measured the same source batches across previously saved checkpoints. For the larger prototype, P6d to P6g changed mean BPB from 3.179 to 2.954 and 3.125 to 2.930, respectively. This supports natural-text prediction improvement across exposure levels, not an equal-compute causal study or demonstrated reasoning. The P6g size advantage on these two sets was 2.80% / 3.13%, still below the scaling threshold.
 
 These are reviewed internal aggregate measurements, not third-party replication; source segregation and duplicate screening do not establish semantic isolation. Exact reproduction and consistent relational reasoning remain unresolved, no candidate was promoted, and no general task or safety score, weight release, or production claim is made.
+
+## Native foundation frozen-checkpoint audit: P10h (December 25, 2026)
+
+A read-only comparison of 12 saved checkpoints (four research stages, three random seeds each) used the same independently initialized 4,935,680-parameter prototype architecture and tokenizer. P6d is the retained reference; later P8a, P10b, and P10d are research candidates, not promoted versions. No additional optimizer updates, model releases, or new paid compute were made in this audit.
+
+Two source-separated public-source natural-text evaluation batches contained 96 segments each, balanced between English and Chinese. The source and duplicate screening was performed before inference; segments may be correlated and semantic isolation is not established. The batches were new to this evaluation and are now consumed.
+
+| Frozen stage | Step | A: Overall BPB | B: Overall BPB | A / B relative loss reduction vs. P6d |
+| --- | ---: | ---: | ---: | --- |
+| P6d | 1,100 | 3.542 | 3.557 | Reference |
+| P8a | 2,178 | 3.228 | 3.251 | 8.89% / 8.61% |
+| P10b | 2,242 | 3.050 | 3.075 | 13.91% / 13.54% |
+| P10d | 2,242 | 3.056 | 3.073 | 13.73% / 13.62% |
+
+All three seeds showed lower natural-text BPB for the later candidates relative to the retained reference. P10b and P10d trade off the two evaluation batches; there is no clear winner. These comparisons reflect different pretraining exposures, not an equal-compute causal or scaling experiment. Old-language retention and conditional association remain unresolved; a lower prediction loss does not establish reliable copying, contextual reasoning, instruction following, safety, or general task completion. No formal benchmark score or production claim is made. No weights, private links, test examples, prompts, raw traces, or third-party model comparisons are published.
