@@ -122,3 +122,19 @@ Two source-separated public-source natural-text evaluation batches contained 96 
 | P10d | 2,242 | 3.056 | 3.073 | 13.73% / 13.62% |
 
 All three seeds showed lower natural-text BPB for the later candidates relative to the retained reference. P10b and P10d trade off the two evaluation batches; there is no clear winner. These comparisons reflect different pretraining exposures, not an equal-compute causal or scaling experiment. Old-language retention and conditional association remain unresolved; a lower prediction loss does not establish reliable copying, contextual reasoning, instruction following, safety, or general task completion. No formal benchmark score or production claim is made. No weights, private links, test examples, prompts, raw traces, or third-party model comparisons are published.
+
+
+## Native general foundation and compute-budget study: P12c–P12i (December 26, 2026)
+
+The independently initialized 4,935,680-parameter research prototype underwent controlled natural-text continuation and retention studies. Three paired seeds were used. P12c completed 384 additional updates, reducing natural-text prediction BPB by 6.86% / 7.42% on two source-separated research evaluations; neither result establishes reliable context-conditioned factual association. P12e completed 768 additional updates and reduced prediction BPB by 3.02% / 2.77% on its own held-out natural-text sets; some historical language regressions remained. P12g was a separate 768-update, matched-budget replay-diversity branch from the same parent, not a sequential continuation of P12e. Its incremental prediction improvement over the matched control was below 1%, so the recipe was not promoted. These stages used different research texts and must not be read as a single benchmark curve.
+
+P12h initialized and trained a separate 19,308,544-parameter prototype for a bounded engineering test, alongside the smaller size. P12i continued the two scratch configurations using the original verified checkpoints and optimizer states for one seed, and two new independently initialized seed pairs. P12i performed 484 new optimizer updates, or 516 including the 32-update engineering test; the smaller model used a larger token exposure in the near-equal estimated arithmetic-budget comparison. All runs used existing CPU resources. Neither architecture replaces the historical research candidate.
+
+| P12i comparison | Smaller BPB, A / B | Larger BPB, A / B | Larger relative reduction, A / B |
+| --- | --- | --- | --- |
+| Matched training-data exposure | 4.741 / 4.638 | 4.716 / 4.588 | 0.52% / 1.08% |
+| Near-matched estimated arithmetic budget | 4.452 / 4.354 | 4.716 / 4.588 | −5.94% / −5.37% |
+
+P12i BPB includes end-of-sequence prediction costs in the numerator and uses UTF-8 content bytes as the denominator. The arithmetic budget is an approximate dense-FLOP proxy, not matched measured wall time. The held-out natural-text evaluations were frozen before training and are now consumed. In the matched-data comparison, English improved modestly, but Chinese prediction loss increased slightly across all three seeds; the aggregate scaling gate was not met. The larger model lost on all three seeds under the near-matched arithmetic budget. The experiment used very small training exposures and fixed optimizer settings; this does not establish that a larger model cannot benefit from more data or tuned optimization. It supports retaining the smaller research line for the current budget, not extrapolating to larger-scale capability.
+
+These verified aggregates are text-prediction research, not formal benchmark scores, third-party replication, reasoning or general task performance evidence. No weights, training material, holdout examples, internal source identifiers, private links, or user data are published. The larger prototype is not promoted, and no product or model release is claimed.
